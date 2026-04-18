@@ -1,0 +1,31 @@
+name = "cf-ai-socratic-leetcode"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat_v2"]
+
+# Serve the built React frontend as static assets.
+# The binding approach gives the Worker full control over routing:
+# API routes are handled by Hono, everything else falls through to assets.
+[assets]
+directory = "./frontend/dist"
+binding = "ASSETS"
+
+# Workers AI — gives us env.AI.run() to call Llama 3.3
+[ai]
+binding = "AI"
+
+# Durable Object — one instance per user session, stores conversation + proficiency
+[[durable_objects.bindings]]
+name = "USER_STATE"
+class_name = "UserSession"
+
+# DO migration — tells Cloudflare to create the UserSession class on first deploy
+[[migrations]]
+tag = "v1"
+new_classes = ["UserSession"]
+
+# Workflow — orchestrates classify → load state → decide hint → call AI → save
+[[workflows]]
+name = "tutor-workflow"
+binding = "TUTOR_WORKFLOW"
+class_name = "TutorWorkflow"
